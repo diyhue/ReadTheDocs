@@ -54,8 +54,8 @@ The PIR used in my example is an HC-SR501, that is very common in DIY projects.
 To increase the battery life I removed the 3.3V voltage regulator as this is not needed with batteries.
 GPIO4 will output +3V only when the light level is measured in order to lower the power consumption.
 
-ESPHome example
-~~~~~~~~~~~~~~~
+ESPHome Temperature Sensor example
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. code-block:: YAML
 
