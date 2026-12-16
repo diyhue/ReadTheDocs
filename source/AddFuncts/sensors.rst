@@ -30,6 +30,58 @@ On every button press there will be a short negative pulse on ESP8266 RST pin th
 It will then read the input pins to check what button was pressed and send a request like this: ``http://{bridgeIP}/switch?mac=xx:xx:xx:xx:xx:xx&button=1000``
 The bridge will then process all rules and perform the action configured for this button.
 
+ESPHome example
+~~~~~~~~~~~~~~~
+
+.. code-block:: YAML
+
+  esphome:
+    name: temperature1
+    friendly_name: temperature1
+    on_boot:
+      - then:
+          - delay: 10s
+          - http_request.get:
+              url: !lambda |-
+                return ((std::string) "http://{bridgeIP}/switch?mac=" + id(wifi_info_mac_address).state.c_str() + "&devicetype=ZLLTemperature").c_str();
+              capture_response: true
+              timeout: 10s
+              on_response:
+                  then:
+                    - logger.log:
+                        format: "Response status: %d, message %s"
+                        args: [ 'response->status_code', 'body.c_str()' ]
+   
+  http_request:
+
+  text_sensor:
+    - platform: wifi_info
+      mac_address:
+        name: MAC Address
+        id: wifi_info_mac_address
+
+  sensor:
+    - platform: dallas_temp
+      name: Dallas Temperature Sensor 1
+      id: sensor_dallas_temp_1   #DS18B20
+      one_wire_id: one_wire_gpio_1
+      on_raw_value:
+        then:
+          - http_request.get:
+              url: !lambda |-
+                char response[255];
+                sprintf(response, "http://{bridgeIP}/switch?mac=%s&temperature=%1.0f",
+                                   id(wifi_info_mac_address).state.c_str(), id(sensor_dallas_temp_1).state * 100.0);
+                ESP_LOGD("http_request", "%s", response);
+                return ((std::string) response).c_str();
+              capture_response: true
+              timeout: 10s
+              on_response:
+                  then:
+                    - logger.log:
+                        format: "Response status: %d, message %s"
+                        args: [ 'response->status_code', 'body.c_str()' ]
+
 Motion Sensor
 -------------
 
