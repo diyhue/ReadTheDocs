@@ -67,7 +67,7 @@ ESPHome example
           - delay: 10s
           - http_request.get:
               url: !lambda |-
-                return ((std::string) "http://{bridgeIP}/switch?mac=" + id(wifi_info_mac_address).state.c_str() + "&devicetype=ZLLTemperature").c_str();
+                return ((std::string) "http://{bridgeIP}/switch?mac=" + id(wifi_info_mac_address).state.c_str() + "&devicetype=ZLLPresence").c_str();
               capture_response: true
               timeout: 10s
               on_response:
